@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 
 namespace Spark.Domain.Configuracao
@@ -28,7 +27,7 @@ namespace Spark.Domain.Configuracao
     {
         public const string Chave = "consultas";
 
-        // Piso de R$/crédito: o webhook não credita abaixo disso (menor preço já vendido: 1000 créditos por R$950).
+        // Piso de R$/crédito só para pedidos fora da tabela, onde preço e créditos vêm do cliente.
         public const decimal PrecoMinimoPorCredito = 0.95m;
 
         public static readonly string[] TiposObrigatorios = { "bate_papo", "audio_video" };
@@ -57,8 +56,6 @@ namespace Spark.Domain.Configuracao
         public int? CreditosDe(string tipo) => Tipos?.FirstOrDefault(t => t.Tipo == tipo)?.Creditos;
 
         public int CreditosDoPacote(PacoteConfig pacote) => pacote.Consultas * (CreditosDe(pacote.Tipo) ?? 0);
-
-        private static string Reais(decimal v) => v.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
 
         /// <summary>Erros em português, prontos para o toast do portal. Vazio = válido.</summary>
         public List<string> Validar()
@@ -106,11 +103,6 @@ namespace Spark.Domain.Configuracao
                     erros.Add($"{nome}: preço deve ficar entre R$ 1 e R$ 10.000.");
                 if (decimal.Round(p.Preco, 2) != p.Preco)
                     erros.Add($"{nome}: preço com no máximo 2 casas decimais.");
-
-                var creditos = CreditosDoPacote(p);
-                var minimo = creditos * PrecoMinimoPorCredito;
-                if (p.Ativo && creditos > 0 && p.Preco < minimo)
-                    erros.Add($"{nome}: R$ {Reais(p.Preco)} por {creditos} créditos fica abaixo do mínimo de R$ {Reais(PrecoMinimoPorCredito)} por crédito (mínimo R$ {Reais(minimo)}).");
             }
 
             foreach (var obrigatorio in TiposObrigatorios)

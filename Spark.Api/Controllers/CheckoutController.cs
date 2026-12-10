@@ -15,9 +15,6 @@ namespace Spark.Api.Controllers
     [Route("checkout")]
     public class CheckoutController : ControllerBase
     {
-        // Piso de R$/crédito (também usado no webhook). Fonte: ConfigConsultas.
-        public const decimal PrecoMinimoPorCredito = ConfigConsultas.PrecoMinimoPorCredito;
-
         private readonly ILogger<CheckoutController> _logger;
 
         public CheckoutController(ILogger<CheckoutController> logger)

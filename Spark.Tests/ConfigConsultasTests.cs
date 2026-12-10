@@ -52,15 +52,11 @@ namespace Spark.Tests
         }
 
         [Fact]
-        public void PrecoAbaixoDoPiso_Invalido_MasInativoPassa()
+        public void PrecoBaixo_Valido()
         {
             var c = ConfigConsultas.Padrao();
-            var p = c.Pacotes.Single(x => x.Id == "chat-1");
-            p.Preco = 50m; // 60 créditos × 0,95 = 57
-            Assert.Contains(c.Validar(), e => e.Contains("abaixo do mínimo") && e.Contains("57,00"));
-
-            p.Ativo = false;
-            Assert.DoesNotContain(c.Validar(), e => e.Contains("abaixo do mínimo"));
+            c.Pacotes.Single(x => x.Id == "chat-1").Preco = 10m;
+            Assert.Empty(c.Validar());
         }
 
         [Fact]

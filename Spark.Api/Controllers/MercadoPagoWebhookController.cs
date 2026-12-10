@@ -153,14 +153,6 @@ namespace Spark.Api.Controllers
                 return Ok();
             }
 
-            // Piso de preço: valor pago tem que cobrir os créditos (ver CheckoutController.PrecoMinimoPorCredito)
-            if ((payment.TransactionAmount ?? 0) < creditos * CheckoutController.PrecoMinimoPorCredito)
-            {
-                _logger.LogWarning("[MP] Valor pago abaixo do piso. Não creditado. paymentId={paymentId} valor={valor} creditos={creditos}",
-                    payment.Id, payment.TransactionAmount, creditos);
-                return Ok();
-            }
-
             var referencia = $"MP:{payment.Id}";
             _logger.LogInformation("[MP] Referência gerada: {referencia}", referencia);
 
